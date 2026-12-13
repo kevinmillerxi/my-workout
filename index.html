@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A simple, offline workout plan and tracker for strength, balance, and mobility.">
+  <meta name="theme-color" content="#f8f9fc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141720" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="My Workout">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>My Workout</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#workouts">
+        <img src="./assets/icons/icon-192.png" width="40" height="40" alt="">
+        <span>My Workout</span>
+      </a>
+      <nav class="tabs" aria-label="Main navigation">
+        <a href="#workouts" data-tab="workouts">Workouts</a>
+        <a href="#progress" data-tab="progress">Progress</a>
+      </nav>
+    </div>
+  </header>
+  <div id="storage-alert" class="shell storage-banner" role="alert" hidden></div>
+  <div id="update-banner" class="shell update-banner" hidden>
+    <span>A new version is ready.</span>
+    <button type="button" id="install-update" class="button secondary">Update app</button>
+  </div>
+  <main id="main" class="shell" tabindex="-1"></main>
+  <div id="announcement" class="sr-only" role="status" aria-atomic="true"></div>
+  <noscript><div class="shell"><p>My Workout needs JavaScript to run and save your workout history.</p></div></noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

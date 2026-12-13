@@ -1,14 +1,15 @@
-import { EXERCISES, WORKOUTS } from "./program.js";
-import { dayDate, localDay, weekOf } from "./storage.js";
+import { EXERCISES, MUSCLES, WORKOUTS } from "./program.js";
+import { dayDate, localDay, RATINGS, weekOf } from "./storage.js";
+import { MODES, volumeByWeek } from "./training.js";
 import {
   completionByWeek, formatDay, formatShortDay, formatWeight, html, icon, weekCard, weekLabel,
 } from "./ui.js";
 
-function weightsByExercise(history) {
+function trainingByExercise(history) {
   const result = new Map();
   for (const session of [...history].reverse()) {
     for (const entry of session.exercises) {
-      if (entry.weight === null) continue;
+      if (entry.weight === null && !entry.reps.some(Boolean) && !entry.rating && !entry.pain) continue;
       if (!result.has(entry.exercise)) result.set(entry.exercise, []);
       result.get(entry.exercise).push({ ...entry, day: session.day });
     }
@@ -17,7 +18,10 @@ function weightsByExercise(history) {
 }
 
 function chart(points) {
-  const entries = points.slice(-12);
+  const logged = points.slice(-12);
+  const entries = points.filter((entry) => entry.weight !== null).slice(-12);
+  const log = loggedEntries(logged);
+  if (!entries.length) return log;
   const recent = entries.at(-1);
   const unit = recent.unit;
   const values = entries.map((entry) => {
@@ -55,23 +59,28 @@ function chart(points) {
         ${labels.map((index) => `
           <text x="${x(index)}" y="157" text-anchor="${entries.length === 1 ? "middle" : index === 0 ? "start" : index === entries.length - 1 ? "end" : "middle"}">${html(formatShortDay(entries[index].day))}</text>`).join("")}
       </svg>
-    </figure>
-    <details class="data-details">
-      <summary>View logged weights</summary>
-      <ul class="line-list">
-        ${[...entries].reverse().map((entry) => `
-          <li><time datetime="${entry.day}">${html(formatDay(entry.day))}</time>
-          <strong>${formatWeight(entry.weight)} ${entry.unit}</strong></li>`).join("")}
-      </ul>
-    </details>`;
+    </figure>${log}`;
+}
+
+function loggedEntries(entries) {
+  return `<details class="data-details">
+    <summary>View exercise history</summary>
+    <ul class="line-list">
+      ${[...entries].reverse().map((entry) => `
+        <li><div><time datetime="${entry.day}">${html(formatDay(entry.day))}</time>
+        ${entry.reps.some(Boolean) ? `<p class="muted small-text">${repLog(entry)}</p>` : ""}
+        ${entry.rating || entry.pain ? `<p class="muted small-text">${feedbackLog(entry)}</p>` : ""}</div>
+        ${entry.weight !== null ? `<strong>${formatWeight(entry.weight)} ${entry.unit}</strong>` : ""}</li>`).join("")}
+    </ul>
+  </details>`;
 }
 
 function exerciseSelect(history, selected) {
-  const exercises = weightsByExercise(history);
+  const exercises = trainingByExercise(history);
   if (!exercises.size) {
     return `<div class="empty-state">
       <span class="section-icon">${icon("chart", 22)}</span>
-      <p>Log a weight and finish the workout to see it here.</p>
+      <p>Log a weight, reps, or feedback and finish the workout to see it here.</p>
     </div>`;
   }
   const choices = [...exercises.keys()].sort((a, b) => exerciseName(a).localeCompare(exerciseName(b)));
@@ -90,8 +99,46 @@ function exerciseSelect(history, selected) {
 }
 
 export function changeChart(history, selected) {
-  const points = weightsByExercise(history).get(selected);
+  const points = trainingByExercise(history).get(selected);
   if (points) document.querySelector("#chart-panel").innerHTML = chart(points);
+}
+
+function volumeTable(groups) {
+  const rows = Object.entries(MUSCLES).filter(([id]) => groups?.[id]);
+  if (!rows.length) return '<p class="muted small-text">Logged resistance sets for this week will appear here.</p>';
+  return `<table class="volume-table">
+    <caption class="sr-only">Logged working sets by muscle group</caption>
+    <thead><tr><th scope="col">Muscle group</th><th scope="col">Direct</th><th scope="col">Indirect</th></tr></thead>
+    <tbody>${rows.map(([id, label]) => `<tr>
+      <th scope="row">${label}</th><td>${groups[id].direct}</td><td>${groups[id].indirect}</td>
+    </tr>`).join("")}</tbody>
+  </table>`;
+}
+
+export function changeVolume(history, week) {
+  document.querySelector("#volume-panel").innerHTML = volumeTable(volumeByWeek(history).get(week));
+}
+
+function weeklyVolume(history, current, selected) {
+  const weeks = volumeByWeek(history);
+  const choices = [current, ...[...weeks.keys()].filter((week) => week !== current).sort().reverse()];
+  const week = choices.includes(selected) ? selected : current;
+  return `
+    <label class="field-label" for="volume-week">Week</label>
+    <select id="volume-week">${choices.map((date) => `
+      <option value="${date}" ${date === week ? "selected" : ""}>${date === current ? "This week" : `Week of ${html(formatDay(date))}`}</option>
+    `).join("")}</select>
+    <div id="volume-panel">${volumeTable(weeks.get(week))}</div>
+    <p class="muted small-text">Each logged working set counts once in Direct. Indirect shows assistance from compound movements and is tracked separately.</p>`;
+}
+
+function repLog(entry) {
+  const reps = entry.sets.map((_, index) => entry.reps[index] ?? "–").join(" / ");
+  return `Reps by set ${reps}`;
+}
+
+function feedbackLog(entry) {
+  return [RATINGS[entry.rating], entry.pain ? "Pain or unusual symptoms" : ""].filter(Boolean).join(" · ");
 }
 
 function weeklyHistory(weeks, current) {
@@ -123,19 +170,22 @@ function sessionLog(history) {
               <strong>${html(entry.name)}</strong>
               <span>${entry.sets.filter(Boolean).length}/${entry.sets.length} logged${entry.weight !== null ? ` · ${formatWeight(entry.weight)} ${entry.unit}` : ""}</span>
             </div>
+            <p class="muted small-text log-prescription">${html(entry.target)}${entry.prescription?.intensity ? ` · ${MODES[entry.prescription.intensity].label}` : ""}</p>
+            ${entry.reps.some(Boolean) ? `<p class="muted small-text">${repLog(entry)}</p>` : ""}
+            ${entry.rating || entry.pain ? `<p class="small-text">${feedbackLog(entry)}</p>` : ""}
             ${entry.note ? `<p class="session-note">${html(entry.note)}</p>` : ""}
           </li>`).join("")}
       </ul>
     </details>`).join("");
 }
 
-export function renderProgress(data, selected) {
+export function renderProgress(data, selected, volumeWeek) {
   const current = weekOf(localDay());
   const weeks = completionByWeek(data.history);
   return `
     <header class="page-heading">
       <h1 id="title" tabindex="-1">Progress</h1>
-      <p class="muted">Review completed workouts and track your training weights.</p>
+      <p class="muted">Review completed workouts, training weights, and reps.</p>
     </header>
     <div class="progress-grid">
       <div class="progress-column">
@@ -150,6 +200,10 @@ export function renderProgress(data, selected) {
       </div>
       <div class="progress-column">
         ${weekCard(current, weeks.get(current) ?? new Set())}
+        <section class="surface content-card">
+          <h2>Weekly working sets</h2>
+          ${weeklyVolume(data.history, current, volumeWeek)}
+        </section>
         <section class="surface content-card">
           <h2>Weekly history</h2>
           ${weeklyHistory(weeks, current)}

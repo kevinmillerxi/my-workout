@@ -539,3 +539,95 @@ input[aria-invalid="true"] { border-color: var(--error); }
   .tabs a { padding-inline: 6px; }
   .workout-card-meta { display: none; }
 }
+
+/* Workout choices and logging reuse the existing cards, inputs and button styles. */
+.weekend-plan { margin: 12px 2px 0; }
+.settings-link { display: flex; width: fit-content; }
+.start-card > h2:not(:first-child), .training-options > h2:not(:first-child) { margin-top: 15px; }
+.training-segments {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 7px;
+  margin-block: 10px;
+}
+.training-segments .button { padding-inline: 5px; }
+.training-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  min-height: 44px;
+  cursor: pointer;
+}
+.training-check input { flex: none; width: 19px; height: 19px; margin: 0; }
+.start-card .training-check { margin-top: 6px; }
+.clearance-details p { margin-top: 0; }
+.workout-settings { margin: -6px 0 10px; }
+.workout-settings > summary {
+  width: fit-content;
+  min-height: 44px;
+  padding-block: 10px;
+  color: var(--link);
+  font-weight: 800;
+  font-size: .875rem;
+}
+.training-options { max-width: 560px; margin-bottom: 11px; }
+.training-options > .small-text { margin-block: 6px; }
+.exercise-effort { margin: -6px 0 11px; }
+.weight-suggestion { margin-top: 8px; color: var(--link); font-weight: 750; }
+.alternate-art summary { min-height: 44px; }
+.rep-grid, .preference-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rep-grid .field-label, .exercise-preferences .field-label { margin: 0; }
+.rep-grid input, .exercise-preferences input:not([type="checkbox"]), .exercise-preferences select { width: 100%; margin-top: 4px; }
+.exercise-feedback {
+  min-width: 0;
+  margin: 15px 0 0;
+  padding: 0;
+  border: 0;
+}
+.feedback-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin: 2px 0 6px;
+}
+.feedback-choice {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 47px;
+  padding: 5px 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  font-size: .8125rem;
+  font-weight: 750;
+  text-align: center;
+  cursor: pointer;
+}
+.feedback-choice input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.feedback-choice:has(:checked) { color: var(--link); background: var(--tint); border-color: var(--blue); }
+.feedback-choice:has(:focus-visible) { outline: 3px solid var(--link); outline-offset: 2px; }
+.exercise-feedback .training-check { color: var(--muted); }
+.replacement-link { margin-inline-start: 10px; }
+input[type="number"] {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  color: var(--text);
+  background: var(--surface);
+}
+.exercise-settings-card select, #volume-week { width: 100%; }
+.exercise-settings-card > .button { margin-top: 10px; }
+.exercise-preferences { display: grid; gap: 11px; }
+.exercise-preferences .backup-actions, .exercise-preferences p { margin-top: 0; }
+.exercise-preferences .training-check { min-height: 44px; }
+.volume-table { width: 100%; border-collapse: collapse; margin-top: 7px; font-size: .875rem; }
+.volume-table th, .volume-table td { padding: 7px 4px; border-bottom: 1px solid var(--line); text-align: right; }
+.volume-table th:first-child { text-align: left; }
+.volume-table thead th { color: var(--muted); }
+#volume-panel > p { margin-top: 8px; }
+.log-prescription { margin-top: 3px; }

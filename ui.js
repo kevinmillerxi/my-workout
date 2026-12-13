@@ -1,5 +1,6 @@
 import { WORKOUTS } from "./program.js";
 import { dayDate, localDay, weekOf } from "./storage.js";
+import { resolveSteps } from "./training.js";
 
 const symbols = {
   dumbbell: '<path d="M6 5h3v14H6zM15 5h3v14h-3zM2.5 8H6v8H2.5zM18 8h3.5v8H18zM9 12h6"/>',
@@ -101,6 +102,7 @@ export function renderHome(data) {
     ?? WORKOUTS.find((workout) => !completed.has(workout.id));
   const next = todaysWorkout && !completed.has(todaysWorkout.id) ? todaysWorkout
     : latestDraft ?? firstIncomplete ?? todaysWorkout ?? WORKOUTS[0];
+  const starter = { ...data.preferences, program: "full-body", entries: {} };
 
   return `
     <section class="hero" aria-labelledby="title">
@@ -123,6 +125,7 @@ export function renderHome(data) {
           ${WORKOUTS.map((workout) => {
             const active = workout.weekday === today;
             const done = completed.has(workout.id);
+            const count = resolveSteps(workout, starter, data).filter((step) => !step.skipped && !step.warmup).length;
             return `<li>
               <a class="workout-card ${active ? "current" : ""}" href="#workout/${workout.id}">
                 <span class="workout-icon tone-${workout.tone}">${icon(workout.icon, 24)}</span>
@@ -131,7 +134,7 @@ export function renderHome(data) {
                   <strong>${workout.name}</strong>
                 </span>
                 <span class="workout-card-meta">
-                  ${data.drafts[workout.id] ? "In progress" : `${workout.exercises.length} exercises`}
+                  ${data.drafts[workout.id] ? "In progress" : `${count} exercises`}
                 </span>
                 ${done ? `<span class="workout-done">${icon("check", 20)}<span class="sr-only">Completed this week</span></span>`
                   : `<span class="workout-chevron">${icon("chevron", 18)}</span>`}
@@ -139,6 +142,7 @@ export function renderHome(data) {
             </li>`;
           }).join("")}
         </ul>
+        <p class="muted small-text weekend-plan">Saturday optional recreation · Sunday recovery</p>
       </section>
       ${weekCard(week, completed)}
       <aside class="safety-card surface" aria-labelledby="quick-safety">
@@ -148,6 +152,7 @@ export function renderHome(data) {
         </div>
         <p class="muted">Have a physiotherapist experienced in osteoporosis review the plan before you begin.</p>
         <a class="text-link" href="#safety">Read safety guidance ${icon("arrow", 18)}</a>
+        <a class="text-link settings-link" href="#exercise-settings">Exercise settings ${icon("arrow", 18)}</a>
       </aside>
     </div>
     <footer class="footer-note">${icon("shield", 17)} Workout data is stored on this device.</footer>`;
@@ -163,7 +168,8 @@ export function renderSafety() {
       </div>
       <section class="surface content-card">
         <h2>Review the plan with a physiotherapist</h2>
-        <p>A physiotherapist experienced in osteoporosis should review the program and exercise illustrations before you begin. Ask them to consider your bone density, fracture history, and any postoperative restrictions. Follow the individualized advice of your care team.</p>
+        <p>Ask a physiotherapist experienced in osteoporosis to review the program and illustrations before you begin. Have your care team consider bone-density results, fracture history, postoperative restrictions, and whether your calcium levels are stable. Follow their individualized advice.</p>
+        <p>Heavy training and the standing spinal extensor exercise need specific approval. Use only the movements, loads, and level of supervision your professional has approved.</p>
       </section>
       <section class="surface content-card safety-list">
         <h2>During your workout</h2>
@@ -171,10 +177,12 @@ export function renderSafety() {
           <li>Keep your spine neutral. Avoid loaded spinal flexion, forceful twisting, crunches, and sit-ups.</li>
           <li>Move slowly and with control. Avoid jerking or swinging weights.</li>
           <li>Use a fixed rail, sturdy counter, or other stable support for balance exercises.</li>
-          <li>Start with manageable resistance and increase it gradually as advised by your physiotherapist.</li>
-          <li>Rest about 60–90 seconds between sets, or longer if you need to.</li>
-          <li>Breathe throughout resistance exercises. Breathe out during the effort.</li>
+          <li>Start with manageable resistance and fewer sets if needed. Increase one training variable at a time and leave several good reps in reserve.</li>
+          <li>Rest 60–90 seconds for light sets, 90–120 for moderate sets, and 120–180 for approved heavy sets. Take longer when you need it and allow recovery between resistance days.</li>
+          <li>Breathe throughout resistance exercises. Exhale during the effort and finish before fatigue changes your form.</li>
           <li>On the leg press, stop lowering the platform before your pelvis rolls or your lower back rounds.</li>
+          <li>For step-ups, use a low, sturdy platform and keep a hand on a fixed support.</li>
+          <li>For the Pallof press, keep your hips and shoulders facing forward and resist the cable’s pull without twisting.</li>
           <li>Stop if you feel sharp pain, dizziness, or unusual discomfort.</li>
         </ul>
       </section>
@@ -183,6 +191,8 @@ export function renderSafety() {
         <ul class="reading-links">
           <li><a href="https://www.mayoclinic.org/diseases-conditions/osteoporosis/in-depth/osteoporosis/art-20044989">Mayo Clinic exercise guidance</a></li>
           <li><a href="https://theros.org.uk/information-and-support/exercise/exercise-for-bones/">Royal Osteoporosis Society exercises for bones</a></li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10610956/">Osteoporosis Canada clinical practice guideline</a></li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5112023/">Too Fit To Fracture exercise recommendations</a></li>
         </ul>
       </section>
     </div>`;

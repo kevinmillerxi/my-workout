@@ -26,7 +26,7 @@ jobs:
       - name: Prepare static app
         run: |
           mkdir -p "$RUNNER_TEMP/my-workout"
-          cp index.html styles.css app.js program.js storage.js ui.js progress.js manifest.webmanifest sw.js "$RUNNER_TEMP/my-workout/"
+          cp index.html styles.css app.js program.js storage.js ui.js progress.js training.js training-ui.js manifest.webmanifest sw.js "$RUNNER_TEMP/my-workout/"
           cp -r assets "$RUNNER_TEMP/my-workout/"
           sed -i "s/^const CACHE_VERSION = .*/const CACHE_VERSION = \"$GITHUB_SHA\";/" "$RUNNER_TEMP/my-workout/sw.js"
       - uses: actions/upload-pages-artifact@v5.0.0

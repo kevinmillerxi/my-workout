@@ -1,5 +1,5 @@
 // GitHub Actions stamps this value with the commit SHA. Bump it for branch hosting.
-const CACHE_VERSION = "1.0.1";
+const CACHE_VERSION = "2.0.0";
 const BASE = self.registration.scope;
 const CACHE_PREFIX = `my-workout:${BASE}:`;
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
@@ -10,6 +10,8 @@ const ILLUSTRATIONS = [
   "single-leg-balance", "heel-to-toe", "chest-press", "cable-row", "lat-pulldown",
   "biceps-curl", "triceps-pushdown", "pallof-press", "sit-to-stand",
   "band-pull-apart", "shoulder-mobility",
+  "incline-chest-press", "lateral-raise", "wall-slides", "tandem-stance",
+  "spinal-extensor-activation", "hip-shoulder-mobility",
 ];
 
 const FILES = new Set([
@@ -19,6 +21,8 @@ const FILES = new Set([
   "./app.js",
   "./program.js",
   "./storage.js",
+  "./training.js",
+  "./training-ui.js",
   "./ui.js",
   "./progress.js",
   "./manifest.webmanifest",

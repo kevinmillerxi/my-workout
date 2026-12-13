@@ -44,7 +44,7 @@ From the machine running the server, open `http://localhost:3000/`. Service work
 
 1. Create a public, empty repository called `my-workout`. Keep workout backup files and personal information out of the repository.
 2. Push this project to the `main` branch.
-3. In **Settings → Pages**, choose **GitHub Actions** as the source. Run **Deploy My Workout** from **Actions** if it did not run after Pages was enabled.
+3. In **Settings → Pages**, choose **GitHub Actions** as the source. If the first push ran before Pages was enabled, the workflow may report `Get Pages site failed`. After setting the source, run **Deploy My Workout** from **Actions** on `main`.
 4. Open the URL displayed under **Settings → Pages**. The default URL uses the repository subdirectory, so keep the app’s asset and manifest paths relative.
 
 GitHub also supports **Deploy from a branch → main → / (root)** for this project. Use that setting if you publish the files without the workflow. It uses the version written in `sw.js`.

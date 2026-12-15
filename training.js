@@ -1,26 +1,28 @@
 import {
-  EXERCISES, LEGACY_WORKOUTS, PACE_CONTROLLED, STRENGTH, SUBSTITUTIONS, WORKOUTS,
+  CURRENT_PROGRAM, EXERCISES, PACE_CONTROLLED, STRENGTH, SUBSTITUTIONS, WORKOUT_PROGRAMS,
 } from "./program.js";
 import { emptyFeedback, parseWeight, weekOf } from "./storage.js";
 
 export const MODES = {
   light: { label: "Light", rest: [60, 90], seconds: 60, reserve: [4, 5] },
   moderate: { label: "Moderate", rest: [90, 120], seconds: 90, reserve: [2, 3] },
-  heavy: { label: "Heavy", rest: [120, 150, 180], seconds: 150, reserve: [2, 3] },
+  heavy: { label: "Heavy", rest: [120, 180], seconds: 150, reserve: [2, 3] },
 };
 
 export const CARDIO = { easy: "Easy", brisk: "Brisk" };
-const workouts = new Map(WORKOUTS.map((workout) => [workout.id, workout]));
-const legacyWorkouts = new Map(LEGACY_WORKOUTS.map((workout) => [workout.id, workout]));
-const templates = new Map();
-for (const workout of [...WORKOUTS, ...LEGACY_WORKOUTS]) {
-  for (const step of workout.exercises) {
-    if (!templates.has(step.exercise)) templates.set(step.exercise, step);
+const presets = new Map();
+for (const [program, workouts] of Object.entries(WORKOUT_PROGRAMS)) {
+  const byExercise = new Map();
+  for (const workout of workouts) {
+    for (const step of workout.exercises) {
+      if (!byExercise.has(step.exercise)) byExercise.set(step.exercise, step);
+    }
   }
+  presets.set(program, byExercise);
 }
 
 export function workoutFor(id, draft) {
-  return (draft?.program === "legacy" ? legacyWorkouts : workouts).get(id);
+  return WORKOUT_PROGRAMS[draft?.program ?? CURRENT_PROGRAM]?.find((workout) => workout.id === id);
 }
 
 export function slotsFor(workout) {
@@ -66,8 +68,9 @@ export function substitutionChoices(exercise) {
   return { related, other };
 }
 
-export function presetFor(exercise) {
-  return templates.get(exercise);
+export function presetFor(exercise, program = CURRENT_PROGRAM) {
+  return presets.get(program)?.get(exercise)
+    ?? [...presets.values()].find((entries) => entries.has(exercise))?.get(exercise);
 }
 
 export function hasWork(entry) {
@@ -110,10 +113,11 @@ export function resolveSteps(workout, draft, data, { ignoreSnapshot = false } = 
   return slotsFor(workout).map((base, order) => {
     const slot = base.exercise;
     const existing = draft.entries[slot];
-    const replacement = legacy ? null : exercisePreference(data, slot).substitute;
-    const exercise = hasWork(existing) && EXERCISES[existing.exercise] ? existing.exercise
-      : templates.has(replacement) ? replacement : slot;
-    const planned = exercise === slot ? base : templates.get(exercise);
+    const substitute = exercisePreference(data, slot).substitute;
+    const replacement = !legacy && substitute && presetFor(substitute, draft.program);
+    const logged = hasWork(existing) && (existing.exercise === slot ? base : presetFor(existing.exercise, draft.program));
+    const planned = logged || replacement || base;
+    const exercise = planned.exercise;
     const candidate = prescription(planned, exercise, draft, exercisePreference(data, exercise), data.preferences.heavyApproved);
     const saved = existing?.exercise === exercise ? existing.prescription : null;
     const useSaved = saved && !ignoreSnapshot && (saved.intensity !== "heavy" || data.preferences.heavyApproved);
@@ -130,6 +134,11 @@ export function resolveSteps(workout, draft, data, { ignoreSnapshot = false } = 
 export function snapshotPrescription(step) {
   const { sets, repMin, repMax, target, intensity, restSeconds, cardio } = step;
   return { sets, repMin, repMax, target, intensity, restSeconds, cardio };
+}
+
+export function restSecondsFor(step, entry) {
+  const minimum = step.intensity === "heavy" ? MODES.heavy.rest[0] : 1;
+  return Math.max(minimum, entry.restSeconds ?? step.restSeconds);
 }
 
 export function recentWeight(history, exercise) {
@@ -151,7 +160,6 @@ export function blankEntry(step, data, legacy = false) {
     unit: savedWeight === null ? recentWeight(data.history, step.exercise)?.unit ?? data.unit : preference.unit,
     note: "",
     restSeconds: null,
-    restEndsAt: 0,
     ...emptyFeedback(),
   };
 }

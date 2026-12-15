@@ -1,3 +1,5 @@
+import { WORKOUT_PROGRAMS } from "./program.js";
+
 export const STORAGE_KEY = "my-workout:v2";
 export const LEGACY_KEY = "my-workout:v1";
 export const NOTE_LIMIT = 1000;
@@ -95,8 +97,8 @@ function validPreferences(value) {
 
 function validDraftEntry(entry, legacy) {
   if (!object(entry) || !setChecks(entry.sets) || !string(entry.weight, 12)
-    || !unit(entry.unit) || !note(entry.note) || !timestamp(entry.restEndsAt)) return false;
-  if (legacy) return [60, 90].includes(entry.restSeconds);
+    || !unit(entry.unit) || !note(entry.note)) return false;
+  if (legacy) return [60, 90].includes(entry.restSeconds) && timestamp(entry.restEndsAt);
   return id(entry.exercise) && boolean(entry.weightEdited) && optional(entry.restSeconds, seconds)
     && recordedReps(entry.reps) && rating(entry.rating) && boolean(entry.pain)
     && boolean(entry.formOk) && boolean(entry.adjusted) && optional(entry.prescription, validPrescription);
@@ -104,7 +106,7 @@ function validDraftEntry(entry, legacy) {
 
 function validDraft(draft, legacy) {
   return object(draft) && id(draft.id) && timestamp(draft.updatedAt) && id(draft.step)
-    && (legacy || (["legacy", "full-body"].includes(draft.program)
+    && (legacy || (Object.hasOwn(WORKOUT_PROGRAMS, draft.program)
       && mode(draft.intensity) && pace(draft.cardio) && boolean(draft.reduced)))
     && eachEntry(draft.entries, (entry) => validDraftEntry(entry, legacy));
 }

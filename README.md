@@ -4,9 +4,9 @@ My Workout is a five-day strength, cardio, balance, and mobility tracker that ru
 
 ## Use the app
 
-Choose any day from **Workouts** and tap an intensity or a cardio pace to begin. Moderate is the initial resistance setting. **Workout settings** can change the intensity or pace mid-session. On strength days, start with the treadmill warm-up and use lighter practice sets as needed before principal exercises. Swipe left for the next exercise, swipe right for the previous one, or use the buttons. Check off the working sets you do, log reps and difficulty if useful, and select **Finish workout** at the last exercise. You can finish with sets unchecked.
+Choose any weekday from **Workouts**, set an easy or brisk walking pace, and tap an intensity to begin. Moderate is the initial resistance setting. Warm up with easy movement and lighter practice sets before the first lift. Each workout starts with resistance work and ends with treadmill walking. **Workout settings** can change the intensity or pace mid-session. Swipe left for the next exercise, swipe right for the previous one, or use the buttons. Check off the working sets you do, log reps and difficulty if useful, and select **Finish workout** at the last exercise. You can finish with sets unchecked.
 
-The rest timer offers 60–90 seconds for Light, 90–120 for Moderate, and 120–180 for Heavy. A saved custom duration also appears in the timer. Its absolute end time survives suspension or reload. Heavy requires an explicit approval confirmation, applies only to eligible principal movements, and uses the same default set counts as Moderate.
+The app displays suggested rest between sets. The default guidance is 60–90 seconds for Light, 90–120 for Moderate, and 120–180 for Heavy. Heavy requires an explicit approval confirmation, applies only to eligible principal movements, and uses the same default set counts as Moderate.
 
 Use **Customize exercise** or **Exercise settings** to save sets, rep ranges, a preferred weight, rest time, an intensity override, or a replacement. Preferred resistance loads apply at the intensity you choose. The exercise you actually perform determines its prescription and muscle-group counts. A disabled exercise is skipped. **Restore defaults** resets the prescription and substitution. **Start with one fewer working set** reduces the working sets for resistance exercises while leaving timed and balance doses intact.
 
@@ -16,7 +16,7 @@ If an exercise is rated **Too easy** in two consecutive logged sessions on diffe
 
 Use **Progress → Workout backup** to export or merge a JSON backup. The app reads version 1 and version 2 backups, merges completed sessions by ID, and keeps the newer unfinished session for each workout day. Imports require fresh confirmation for Heavy and review-gated exercises on the receiving device. Keep backup files private. Safari and the installed app can have separate storage, so use export and import when moving between them.
 
-The update migrates existing local entries into version 2 and keeps the original data in place. Old workouts keep their names, targets, sets, notes, and weights. Workouts already in progress can finish on the original plan. Update from the existing app when prompted, or close all its windows and reopen it while online.
+Saved history, weight preferences, and unfinished workouts carry forward when the app updates. Older unfinished workouts can finish on their original schedules. Update from the existing app when prompted, or close all its windows and reopen it while online.
 
 ## Review the program before use
 
@@ -33,9 +33,11 @@ The app’s **Exercise safety** screen links to guidance from [Mayo Clinic](http
 - Watson and colleagues’ LIFTMOR trial found improvements in bone density and function after eight months of closely supervised high-intensity resistance and impact training in screened postmenopausal women with low bone mass. The app limits Heavy to controlled movements and requires individual approval for loading and supervision. [LIFTMOR randomized trial, 2018](https://pubmed.ncbi.nlm.nih.gov/28975661/)
 - Too Fit To Fracture recommends resistance and balance together, with progressively challenging supported balance practice and individualized spine-sparing technique. The listed workouts provide scheduled balance practice. A physiotherapist can help fit additional short bouts into other days if appropriate. [Exercise recommendations, 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC5112023/) · [Clinical consensus, 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC5101068/)
 
-The default Moderate resistance days provide 11 direct sets for quadriceps, 10 for chest, 12 for back, and 9 for hamstrings before the two Thursday sit-to-stand sets. Glutes, shoulders, biceps, and triceps also assist in compound movements. These figures describe the schedule, with completed sets and substitutions determining the actual weekly totals.
+Lower-body work is scheduled Monday, Wednesday, and Friday. Upper-body work is scheduled Tuesday and Thursday so the main muscle groups have recovery time between sessions. Walking is scheduled for 15–20 minutes on lower-body days and 25–35 minutes on upper-body days, with an optional short incline on Tuesday. Saturday is optional recreation and Sunday is for recovery.
 
-Thursday sit-to-stands and Friday Pallof presses start at two sets, the low end of their proposed 2–3 set ranges. A third set is optional. Balance, mobility, spinal extensor activation, and Pallof presses keep their specific targets. Light step-ups stay at 8–10 per leg to limit fatigue while working on a platform. Heavy uses 5–8 reps only on eligible principal exercises after approval. Spinal extensor activation stays skipped until its neutral-spine setup has been individually reviewed. Use an easy cardio pace or skip the incline whenever a more demanding pace or grade affects balance or comfort.
+The default Moderate week provides 11 direct sets for quadriceps plus two sit-to-stand sets, 10 sets for chest, 12 for back, and 9 for hamstrings. Glutes, shoulders, biceps, and triceps also assist in compound movements. These figures describe the schedule, with completed sets and substitutions determining the actual weekly totals.
+
+Sit-to-stands and Pallof presses start at two sets, the low end of their proposed 2–3 set ranges. A third set is optional. Balance, mobility, spinal extensor activation, and Pallof presses keep their specific targets. Light step-ups stay at 8–10 per leg to limit fatigue while working on a platform. Heavy uses 5–8 reps only on eligible principal exercises after approval. Spinal extensor activation requires individual review of its neutral-spine setup. Use an easy cardio pace or skip the incline whenever a more demanding pace or grade affects balance or comfort.
 
 ## Edit the workout plan
 
@@ -45,7 +47,7 @@ Open [program.js](./program.js). A workout has an optional warm-up and a list of
 resistance("leg-press", 4, 8, 12),
 ```
 
-The arguments are the exercise key, sets, lower rep target, and upper rep target. An optional final label gives the unit, such as `" per leg"`. A timed activity with one checkbox uses `step("brisk-walk", 1, "25–35 min")`. Keep each exercise key unique within a workout and keep existing workout IDs and exercise keys stable so drafts, previous weights, and charts remain linked. Keep `LEGACY_WORKOUTS` available for unfinished workouts migrated from version 1.
+The arguments are the exercise key, sets, lower rep target, and upper rep target. An optional final label gives the unit, such as `" per leg"`. A timed activity with one checkbox uses `step("brisk-walk", 1, "25–35 min")`. Keep each exercise key unique within a workout and keep existing workout IDs and exercise keys stable so drafts, previous weights, and charts remain linked. The earlier plans in `WORKOUT_PROGRAMS` support workouts started on prior releases.
 
 Edit instructions and form tips in `EXERCISES`. The `STRENGTH` map defines muscle groups, Light exceptions, and Heavy eligibility. [training.js](./training.js) defines the intensity and progression logic. Set `weight: true` for exercises that log a weight. If you add an illustration, save a WebP under `assets/exercises/`, add its description to the exercise’s `art` object, and add the key to `ILLUSTRATIONS` in [sw.js](./sw.js). Republish after editing. Bump `CACHE_VERSION` in `sw.js` when serving directly or publishing from a branch. The GitHub Actions workflow uses the commit SHA automatically.
 

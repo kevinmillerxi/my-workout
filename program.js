@@ -398,7 +398,7 @@ const resistance = (exercise, sets, repMin, repMax = repMin, per = "") => ({
   exercise, sets, repMin, repMax, per,
 });
 
-export const WORKOUTS = [
+const FULL_BODY_WORKOUTS = [
   {
     id: "monday", weekday: 1, day: "Monday", name: "Full Body A",
     icon: "dumbbell", tone: "blue", warmup,
@@ -463,6 +463,84 @@ export const WORKOUTS = [
     ],
   },
 ];
+
+export const CURRENT_PROGRAM = "resistance-cardio";
+const cardio = (target) => step("brisk-walk", 1, target);
+
+export const WORKOUTS = [
+  {
+    id: "monday", weekday: 1, day: "Monday", name: "Lower Body A",
+    icon: "dumbbell", tone: "blue",
+    exercises: [
+      resistance("leg-press", 4, 8, 12),
+      resistance("hamstring-curl", 3, 10, 12),
+      resistance("calf-raise", 3, 12, 15),
+      resistance("pallof-press", 2, 10, 10, " per side"),
+      step("single-leg-balance", 3, "20–30 sec per side"),
+      cardio("15–20 min"),
+    ],
+  },
+  {
+    id: "tuesday", weekday: 2, day: "Tuesday", name: "Upper Body A",
+    icon: "dumbbell", tone: "mint",
+    exercises: [
+      resistance("chest-press", 4, 8, 12),
+      resistance("cable-row", 4, 8, 12),
+      resistance("biceps-curl", 3, 10, 12),
+      resistance("lateral-raise", 3, 10, 15),
+      resistance("band-pull-apart", 3, 12, 15),
+      step("heel-to-toe", 3, "1 pass per set"),
+      step("hip-shoulder-mobility", 1, "5 min"),
+      cardio("25–35 min"),
+      step("incline-walk", 1, "5–10 min if comfortable"),
+    ],
+  },
+  {
+    id: "wednesday", weekday: 3, day: "Wednesday", name: "Lower Body B",
+    icon: "dumbbell", tone: "lilac",
+    exercises: [
+      resistance("hamstring-curl", 3, 10, 12),
+      resistance("step-up", 3, 8, 12, " per leg"),
+      resistance("hip-abduction", 3, 10, 15, " per side"),
+      resistance("sit-to-stand", 2, 10),
+      resistance("wall-slides", 2, 10),
+      cardio("15–20 min"),
+    ],
+  },
+  {
+    id: "thursday", weekday: 4, day: "Thursday", name: "Upper Body B",
+    icon: "dumbbell", tone: "peach",
+    exercises: [
+      resistance("lat-pulldown", 4, 8, 12),
+      resistance("incline-chest-press", 3, 8, 12),
+      resistance("cable-row", 4, 8, 12),
+      resistance("chest-press", 3, 8, 12),
+      resistance("triceps-pushdown", 3, 10, 12),
+      step("tandem-stance", 3, "30 sec per set"),
+      step("hip-shoulder-mobility", 1, "5 min"),
+      resistance("spinal-extensor-activation", 2, 10),
+      cardio("25–35 min"),
+    ],
+  },
+  {
+    id: "friday", weekday: 5, day: "Friday", name: "Lower Body C",
+    icon: "layers", tone: "sky",
+    exercises: [
+      resistance("leg-press", 4, 8, 12),
+      resistance("hamstring-curl", 3, 10, 12),
+      resistance("calf-raise", 3, 12, 15),
+      resistance("pallof-press", 2, 10, 10, " per side"),
+      step("single-leg-balance", 3, "20–30 sec per side"),
+      cardio("15–20 min"),
+    ],
+  },
+];
+
+export const WORKOUT_PROGRAMS = {
+  [CURRENT_PROGRAM]: WORKOUTS,
+  "full-body": FULL_BODY_WORKOUTS,
+  legacy: LEGACY_WORKOUTS,
+};
 
 // The list pairs related patterns. A substitute retains its own target and safety cues.
 export const SUBSTITUTIONS = {

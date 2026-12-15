@@ -2,7 +2,7 @@ import { EXERCISES, PACE_CONTROLLED, STRENGTH } from "./program.js";
 import { RATINGS } from "./storage.js";
 import { formatWeight, html, icon } from "./ui.js";
 import {
-  CARDIO, MODES, exercisePreference, presetFor, progression, selectedIntensity, substitutionChoices,
+  CARDIO, MODES, exercisePreference, presetFor, progression, restSecondsFor, selectedIntensity, substitutionChoices,
 } from "./training.js";
 
 const check = (value) => value ? "checked" : "";
@@ -55,10 +55,11 @@ function intensityChoices(action, mode, workout, data) {
   });
 }
 
-function modeDetails(mode) {
+function modeDetails(mode, restSeconds = MODES[mode].seconds) {
   const preset = MODES[mode];
   const resistance = { light: "Light resistance", moderate: "Moderately challenging resistance", heavy: "Challenging, controlled resistance" };
-  return `${resistance[mode]} · ${preset.reserve.join("–")} reps in reserve · ${preset.rest[0]}–${preset.rest.at(-1)} sec rest`;
+  const rest = restSeconds === preset.seconds ? preset.rest.join("–") : restSeconds;
+  return `${resistance[mode]} · ${preset.reserve.join("–")} reps in reserve · ${rest} sec rest`;
 }
 
 export function renderStart(workout, data) {
@@ -71,6 +72,7 @@ export function renderStart(workout, data) {
       <header class="page-heading">
         <p class="muted workout-day">${workout.day}</p>
         <h1 id="title" tabindex="-1">${workout.name}</h1>
+        <p class="muted">Warm up with easy movement and lighter practice sets. Finish with cardio at your chosen pace.</p>
       </header>
       <section class="surface content-card start-card">
         ${strength ? `
@@ -112,10 +114,13 @@ export function workoutSettings(workout, draft, data) {
     </details>`;
 }
 
-export function exerciseDose(step) {
-  return step.intensity
-    ? `<p class="muted small-text exercise-effort">${modeDetails(step.intensity)}</p>`
-    : "";
+export function exerciseDose(step, entry) {
+  const rest = restSecondsFor(step, entry);
+  if (step.intensity) {
+    return `<p class="muted small-text exercise-effort">${modeDetails(step.intensity, rest)}</p>`;
+  }
+  return step.sets > 1 && (entry.restSeconds !== null || step.repMin !== null)
+    ? `<p class="muted small-text exercise-effort">Rest about ${rest} sec between sets.</p>` : "";
 }
 
 export function cardioCue(step) {
@@ -231,7 +236,7 @@ export function renderExerciseOptions(key, workout, data) {
       ` : ""}
       <div class="preference-grid">
         ${numberField("sets", "Sets", preference.sets, 1, STRENGTH[key] ? 5 : 12, template?.sets ?? "Default")}
-        ${numberField("restSeconds", "Rest in seconds", preference.restSeconds, 1, 900, "Default")}
+        ${numberField("restSeconds", "Suggested rest in seconds", preference.restSeconds, 1, 900, "Default")}
         ${template?.repMin ? `
           ${numberField("repMin", "Reps from", preference.repMin, 1, 100, template.repMin)}
           ${numberField("repMax", "Reps to", preference.repMax, 1, 100, template.repMax)}

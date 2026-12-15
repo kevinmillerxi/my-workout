@@ -1,4 +1,4 @@
-import { WORKOUTS } from "./program.js";
+import { CURRENT_PROGRAM, WORKOUTS } from "./program.js";
 import { dayDate, localDay, weekOf } from "./storage.js";
 import { resolveSteps } from "./training.js";
 
@@ -14,7 +14,6 @@ const symbols = {
   shield: '<path d="M12 22c4-2 8-5.2 8-10V6l-8-3-8 3v6c0 4.8 4 8 8 10Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/>',
   calendar: '<rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4m9-4v4M3.5 10h17m-13 5h2m5 0h2"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.5"/>',
-  timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6M18.5 5.5l1.5-1.5"/>',
   note: '<path d="M12 20H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v7l-8 8Zm0 0v-6a2 2 0 0 1 2-2h6M8 8h8"/>',
   download: '<path d="M12 3v12m-4-4 4 4 4-4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
   upload: '<path d="M12 15V3M8 7l4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
@@ -102,14 +101,14 @@ export function renderHome(data) {
     ?? WORKOUTS.find((workout) => !completed.has(workout.id));
   const next = todaysWorkout && !completed.has(todaysWorkout.id) ? todaysWorkout
     : latestDraft ?? firstIncomplete ?? todaysWorkout ?? WORKOUTS[0];
-  const starter = { ...data.preferences, program: "full-body", entries: {} };
+  const starter = { ...data.preferences, program: CURRENT_PROGRAM, entries: {} };
 
   return `
     <section class="hero" aria-labelledby="title">
       <img class="hero-photo" src="./assets/hero.webp" width="1000" height="667" alt="" fetchpriority="high">
       <div class="hero-copy">
         <h1 id="title" tabindex="-1">Your workout<br>week</h1>
-        <p>Build strength, improve balance, and move at your own pace.</p>
+        <p>Start with weights and finish with cardio at your own pace.</p>
         <a class="button primary hero-action" href="#workout/${next.id}">
           ${data.drafts[next.id] ? "Resume" : "Start"} ${next.day} workout ${icon("arrow", 19)}
         </a>
@@ -178,7 +177,7 @@ export function renderSafety() {
           <li>Move slowly and with control. Avoid jerking or swinging weights.</li>
           <li>Use a fixed rail, sturdy counter, or other stable support for balance exercises.</li>
           <li>Start with manageable resistance and fewer sets if needed. Increase one training variable at a time and leave several good reps in reserve.</li>
-          <li>Rest 60–90 seconds for light sets, 90–120 for moderate sets, and 120–180 for approved heavy sets. Take longer when you need it and allow recovery between resistance days.</li>
+          <li>Rest 60–90 seconds for light sets, 90–120 for moderate sets, and 120–180 for approved heavy sets. Take longer when you need it. Give the same muscles time to recover between hard sessions.</li>
           <li>Breathe throughout resistance exercises. Exhale during the effort and finish before fatigue changes your form.</li>
           <li>On the leg press, stop lowering the platform before your pelvis rolls or your lower back rounds.</li>
           <li>For step-ups, use a low, sturdy platform and keep a hand on a fixed support.</li>

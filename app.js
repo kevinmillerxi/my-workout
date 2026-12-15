@@ -1,4 +1,4 @@
-import { EXERCISES, STRENGTH } from "./program.js";
+import { CURRENT_PROGRAM, EXERCISES, STRENGTH } from "./program.js";
 import {
   BACKUP_LIMIT, INTENSITIES, LEGACY_KEY, NOTE_LIMIT, STORAGE_KEY,
   emptyData, localDay, mergeBackups, parseWeight, readBackup,
@@ -9,8 +9,8 @@ import {
 import { changeChart, changeVolume, renderProgress } from "./progress.js";
 
 import {
-  MODES, blankEntry, defaultPreference, effectiveMode, exerciseName, exercisePreference, hasWork, muscleGroups,
-  recentWeight, resolveSteps, selectedIntensity, slotsFor, snapshotPrescription, substitutionChoices, workoutFor,
+  blankEntry, defaultPreference, effectiveMode, exerciseName, exercisePreference, hasWork, muscleGroups,
+  recentWeight, resolveSteps, restSecondsFor, selectedIntensity, slotsFor, snapshotPrescription, substitutionChoices, workoutFor,
 } from "./training.js";
 import {
   cardioCue, exerciseDose, feedbackPanel, renderEmptyWorkout, renderExerciseOptions, renderExerciseSettings,
@@ -27,8 +27,6 @@ let savedLegacy;
 let storageBlocked = false;
 let unsaved = false;
 let active = null;
-let timerInterval;
-let announcedTimer;
 let chartExercise;
 let volumeWeek;
 let currentDay = localDay();
@@ -108,7 +106,7 @@ function newDraft(workout, preferences, intensity, cardio) {
   const id = crypto.randomUUID?.() ?? [...crypto.getRandomValues(new Uint32Array(4))]
     .map((number) => number.toString(16)).join("-");
   return {
-    id, updatedAt: Date.now(), program: "full-body", entries: {},
+    id, updatedAt: Date.now(), program: CURRENT_PROGRAM, entries: {},
     step: slotsFor(workout)[0].exercise, intensity, cardio, reduced: preferences.reduced,
   };
 }
@@ -212,32 +210,6 @@ function weightInputs(entry, previous) {
     </div>`;
 }
 
-function restDuration(step, entry) {
-  return Math.max(step.intensity === "heavy" ? 120 : 1, entry.restSeconds ?? step.restSeconds);
-}
-
-function restTimer(step, entry) {
-  const current = restDuration(step, entry);
-  const options = [...new Set([...(MODES[step.intensity]?.rest ?? [60, 90]), step.restSeconds, current])]
-    .sort((a, b) => a - b);
-  return `
-    <div class="timer-box">
-      <div class="timer-heading">
-        <span class="section-icon">${icon("timer", 20)}</span>
-        <strong>Rest timer</strong>
-        <span role="timer" class="timer-time" id="timer-time" aria-live="off"></span>
-      </div>
-      <div class="timer-actions">
-        <select id="rest-length" aria-label="Rest duration">
-          ${options.map((seconds) => `<option value="${seconds}" ${current === seconds ? "selected" : ""}>${seconds} sec</option>`).join("")}
-        </select>
-        <button class="button secondary" type="button" data-action="timer-start">Start</button>
-        <button class="plain-button" type="button" data-action="timer-reset">Reset</button>
-      </div>
-      <p class="small-text muted" id="rest-done" hidden>Rest finished</p>
-    </div>`;
-}
-
 function renderExercise(context) {
   const { workout, draft, step, index, steps } = context;
   const entry = entryFor(context);
@@ -290,12 +262,11 @@ function renderExercise(context) {
             <span class="section-icon">${icon(activity ? "clock" : "dumbbell", 20)}</span>
           </div>
           <p class="exercise-target">${html(format)}</p>
-          ${exerciseDose(step)}
+          ${exerciseDose(step, entry)}
           ${setControls(step, entry)}
           ${exercise.weight ? weightInputs(entry, recentWeight(data.history, step.exercise)) : ""}
           <p id="weight-suggestion" class="small-text weight-suggestion" ${suggestion ? "" : "hidden"}>${html(suggestion)}</p>
           ${repetitionsPanel(step, entry)}
-          ${restTimer(step, entry)}
           ${feedbackPanel(step, entry)}
           <details class="exercise-note" ${entry.note ? "open" : ""}>
             <summary>${icon("note", 19)} Add a note</summary>
@@ -352,8 +323,6 @@ function stepIndex(steps, requested, allSteps) {
 }
 
 function render(focus = false) {
-  clearInterval(timerInterval);
-  announcedTimer = null;
   swipe = null;
   active = null;
   currentDay = localDay();
@@ -371,8 +340,6 @@ function render(focus = false) {
     active = { workout, draft, steps, index, step: steps[index], id: draft.id };
     if (active.step) {
       main.innerHTML = renderExercise(active);
-      updateTimer();
-      timerInterval = window.setInterval(updateTimer, 250);
       weightIsValid();
     } else {
       main.innerHTML = renderEmptyWorkout(workout, draft, Object.values(draft.entries).some(hasWork));
@@ -406,29 +373,6 @@ function render(focus = false) {
   if (focus) {
     window.scrollTo(0, 0);
     title.focus({ preventScroll: true });
-  }
-}
-
-function updateTimer() {
-  if (!active?.step) return;
-  const entry = entryFor(active);
-  const restSeconds = restDuration(active.step, entry);
-  const { restEndsAt } = entry;
-  const seconds = restEndsAt ? Math.max(0, Math.min(restSeconds, Math.ceil((restEndsAt - Date.now()) / 1000))) : restSeconds;
-  const display = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-  const time = main.querySelector("#timer-time");
-  const reset = main.querySelector('[data-action="timer-reset"]');
-  const start = main.querySelector('[data-action="timer-start"]');
-  const finished = Boolean(restEndsAt && seconds === 0);
-  const status = main.querySelector("#rest-done");
-  if (time.textContent !== display) time.textContent = display;
-  if (status.hidden !== !finished) status.hidden = !finished;
-  reset.disabled = !restEndsAt;
-  const label = restEndsAt && !finished ? "Restart" : "Start";
-  if (start.textContent !== label) start.textContent = label;
-  if (finished && announcedTimer !== restEndsAt) {
-    announce("Rest finished.");
-    announcedTimer = restEndsAt;
   }
 }
 
@@ -645,10 +589,7 @@ function saveExercisePreference(form, restore = false) {
     const entry = draft.entries[step.slot];
     const next = resolveSteps(workout, draft, latest, { ignoreSnapshot: true }).find((item) => item.slot === step.slot);
     if (!entry || next.skipped || next.exercise !== key) return;
-    if (before.restSeconds !== preference.restSeconds) {
-      entry.restSeconds = null;
-      entry.restEndsAt = 0;
-    }
+    if (before.restSeconds !== preference.restSeconds) entry.restSeconds = null;
     if (entry.prescription && ["sets", "repMin", "repMax", "intensity", "restSeconds"].some((field) => before[field] !== preference[field])) {
       entry.adjusted = true;
       entry.prescription = snapshotPrescription(next);
@@ -692,22 +633,6 @@ main.addEventListener("click", (event) => {
     case "reset-exercise":
       saveExercisePreference(button.form, true);
       break;
-    case "timer-start":
-      if (editDraft((_, entry) => {
-        entry.restSeconds = restDuration(active.step, entry);
-        entry.restEndsAt = Date.now() + entry.restSeconds * 1000;
-      })) {
-        announce("Rest timer started.");
-        updateTimer();
-      }
-      break;
-    case "timer-reset":
-      if (editDraft((_, entry) => { entry.restEndsAt = 0; })) {
-        announce("Rest timer reset.");
-        updateTimer();
-        get('[data-action="timer-start"]').focus();
-      }
-      break;
     case "export": exportBackup(); break;
     case "import": get("#backup-file").click(); break;
   }
@@ -741,7 +666,7 @@ main.addEventListener("change", (event) => {
     editDraft((_, entry) => {
       entry.sets[Number(field.dataset.set)] = field.checked;
       if (field.checked) {
-        entry.prescription ??= snapshotPrescription({ ...active.step, restSeconds: restDuration(active.step, entry) });
+        entry.prescription ??= snapshotPrescription({ ...active.step, restSeconds: restSecondsFor(active.step, entry) });
       }
     });
   } else if (field.id === "weight-unit") {
@@ -750,13 +675,6 @@ main.addEventListener("change", (event) => {
       entry.weightEdited = true;
     });
     updateSuggestion();
-  } else if (field.id === "rest-length") {
-    editDraft((_, entry) => {
-      entry.restSeconds = Number(field.value);
-      if (entry.prescription && entry.prescription.restSeconds !== entry.restSeconds) entry.adjusted = true;
-      entry.restEndsAt = 0;
-    });
-    updateTimer();
   } else if (field.name === "difficulty") {
     editDraft((_, entry) => { entry.rating = field.value; });
   } else if (field.id === "form-ok") {
@@ -817,7 +735,6 @@ window.addEventListener("storage", (event) => {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) return;
   if (!active && localDay() !== currentDay) render();
-  updateTimer();
 });
 
 render();

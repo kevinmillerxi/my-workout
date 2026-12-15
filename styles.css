@@ -82,7 +82,7 @@ svg { display: block; flex-shrink: 0; }
 ul, ol { margin: 0; }
 img { display: block; max-width: 100%; }
 textarea { resize: vertical; }
-[datetime], .timer-time { font-variant-numeric: tabular-nums; }
+[datetime] { font-variant-numeric: tabular-nums; }
 
 .shell { width: min(1088px, calc(100% - 2 * var(--side))); margin-inline: auto; }
 .sr-only, .skip-link:not(:focus) {
@@ -179,7 +179,7 @@ main.shell { padding-top: 30px; padding-bottom: max(26px, env(safe-area-inset-bo
 .primary:hover { background: var(--blue-dark); }
 .secondary { color: var(--text); border-color: var(--line-strong); background: var(--surface); }
 .secondary:hover:not(:disabled) { background: var(--subtle); }
-.text-link, .back-link, .plain-button {
+.text-link, .back-link {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -190,7 +190,6 @@ main.shell { padding-top: 30px; padding-bottom: max(26px, env(safe-area-inset-bo
   text-decoration: none;
 }
 .text-link:hover, .back-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-.plain-button { border: 0; background: none; border-radius: 7px; padding-inline: 5px; }
 
 .home-grid {
   display: grid;
@@ -402,14 +401,6 @@ input::placeholder, textarea::placeholder { opacity: 1; color: var(--muted); }
 input[aria-invalid="true"] { border-color: var(--error); }
 .field-error { color: var(--error); font-size: .8125rem; margin-top: 5px; }
 
-.timer-box { margin-top: 17px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--subtle); }
-.timer-heading, .timer-actions { display: flex; align-items: center; gap: 8px; }
-.timer-heading .section-icon { width: 29px; height: 29px; }
-.timer-time { margin-inline-start: auto; color: var(--link); font-size: 1.35rem; font-weight: 800; white-space: nowrap; }
-.timer-actions { margin-top: 8px; flex-wrap: wrap; }
-.timer-actions .button { min-height: 44px; margin-inline-start: auto; }
-.timer-actions select { padding-inline: 6px; }
-.timer-box .small-text { margin-top: 4px; }
 .exercise-note { margin-top: 7px; }
 .exercise-note summary { display: flex; align-items: center; gap: 7px; min-height: 44px; color: var(--link); font-size: .875rem; font-weight: 800; list-style: none; }
 .exercise-note summary::-webkit-details-marker { display: none; }

@@ -1,5 +1,5 @@
 // GitHub Actions stamps this value with the commit SHA. Bump it for branch hosting.
-const CACHE_VERSION = "2.0.0";
+const CACHE_VERSION = "2.1.0";
 const BASE = self.registration.scope;
 const CACHE_PREFIX = `my-workout:${BASE}:`;
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
